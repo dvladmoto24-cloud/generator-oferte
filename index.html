@@ -468,7 +468,21 @@ function loadPoza(url){
     render();
   };
   im.onerror = function(){
-    /* serverul nu trimite antetul CORS — o afisam doar in previzualizare */
+    /* serverul nu trimite antetul CORS — incercam aceeasi poza prin proxy-ul de imagini wsrv.nl
+       (gratuit, trimite antetul CORS), ca fisa sa poata fi descarcata */
+    var viaProxy = 'https://wsrv.nl/?url=' + encodeURIComponent(url);
+    var imp = new Image();
+    imp.crossOrigin = 'anonymous';
+    imp.onload = function(){
+      imgs.poza = imp; pozaAuto = url;
+      setPozaMsg('<span style="color:#1a7f4b">Poza încărcată automat de pe site.</span>');
+      render();
+    };
+    imp.onerror = fallbackPreviewOnly;
+    imp.src = viaProxy;
+  };
+  function fallbackPreviewOnly(){
+    /* nici proxy-ul nu merge — o afisam doar in previzualizare */
     var im2 = new Image();
     im2.onload = function(){
       imgs.poza = im2; pozaAuto = null;
@@ -478,7 +492,7 @@ function loadPoza(url){
     };
     im2.onerror = function(){ setPozaMsg('Poza nu a putut fi încărcată de pe site.'); render(); };
     im2.src = url;
-  };
+  }
   im.src = url;
 }
 function setPozaMsg(h){
